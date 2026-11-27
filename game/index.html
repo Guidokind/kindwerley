@@ -269,12 +269,18 @@
       .nes-btn{min-height:32px}.rotate-tip{display:block;font-size:12px;text-align:center}.touch-pad{padding:0}
     }
     @media (pointer:coarse) and (orientation:landscape){
-      .cabinet{display:grid;max-width:none;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:2px;align-items:center}
-      .crt-frame{grid-area:1/2;max-width:none;width:min(calc((100dvh - max(5px,env(safe-area-inset-top)) - max(5px,env(safe-area-inset-bottom)) - 38px)*1.06667),54vw);justify-self:center}
-      .toolbar{grid-area:2/1/3/4;justify-self:center;width:auto}.rotate-tip{display:none}
-      .touch-pad.visible{display:contents}.dpad,.ab-pad{align-self:end;margin-bottom:min(7vh,28px);justify-self:center}
-      .dpad{grid-area:1/1;grid-template-columns:repeat(2,clamp(42px,7vw,70px))}
-      .ab-pad{grid-area:1/3;flex-direction:column-reverse}.ab-btn[data-key=jump]{width:clamp(66px,10vw,90px);height:clamp(54px,8vw,74px);border-radius:22px}
+      .cabinet{position:relative;display:block;max-width:none;padding:0}
+      .crt-frame{width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;aspect-ratio:auto}
+      canvas#nesCanvas{object-fit:contain;background:#142d3e}
+      .toolbar{position:absolute;top:max(3px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:auto;max-width:45%;background:transparent;border:0;padding:0}
+      .toolbar .nes-btn{display:none}.toolbar #btnPause,body.pad-paused .toolbar .nes-btn{display:block}
+      .toolbar .btn-group{justify-content:flex-end}.rotate-tip{display:none}
+      .touch-pad.visible{display:flex;position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:0;right:0;max-width:none;align-items:flex-end;
+        padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
+      .dpad,.ab-pad{pointer-events:auto}.dpad{grid-template-columns:repeat(2,clamp(44px,7vw,66px));grid-template-rows:44px 44px;gap:2px}
+      .touch-pad button{opacity:.78}.touch-pad button.pressed{opacity:1}
+      .ab-pad{gap:5px}.ab-btn[data-key=jump]{width:clamp(65px,10vw,88px);height:clamp(55px,9vw,74px);border-radius:22px}
+
     }
     </style>
 </head>
@@ -868,16 +874,16 @@
       for(const x of [3,12]){rect(g,prize?'#f9d87d':'#533c33',x,4,2,10);rect(g,'#edc37d',x,7,2,2);}
       if(special){rect(g,'#fff4da',0,7,16,5);rect(g,'#cd383d',0,8,16,3);}
     }
-    function airfield(g,theme,cam){
+    function airfield(g,theme,cam,width=256){
       const night=theme==='castle', inside=theme==='underground', dusk=theme==='athletic';
       const grad=g.createLinearGradient(0,20,0,207);
       grad.addColorStop(0,night?'#182844':inside?'#374e63':dusk?'#c08490':'#569ac5');
       grad.addColorStop(1,night?'#627486':inside?'#91aab2':dusk?'#ffd39d':'#d7eae2');
-      g.fillStyle=grad;g.fillRect(0,0,256,240);
+      g.fillStyle=grad;g.fillRect(0,0,width,240);
       if(!inside){rect(g,night?'#d7ded1':'#ffedbb',192,44,13,13);
         for(let i=0;i<4;i++){let x=(i*81+33-Math.floor(cam*.08)%325+325)%325-40;rect(g,night?'#576980':'#d2e3df',x,63+i%2*19,36,2);}}
       const base=night?'#344657':inside?'#516d79':'#7896a1',glass=night?'#8c9c98':'#adc8cc';
-      for(let i=-1;i<3;i++){
+      for(let i=-1;i<Math.ceil(width/196)+1;i++){
         const x=i*196-Math.floor(cam*.26)%196;
         rect(g,base,x+14,118,9,55);rect(g,base,x+9,111,20,9);rect(g,glass,x+10,112,18,4);
         rect(g,base,x+8,109,22,2);rect(g,base,x+18,97,1,12);
@@ -885,9 +891,9 @@
         for(let j=0;j<11;j++)rect(g,glass,x+38+j*8,150,6,6);
         rect(g,base,x+153,124,2,49);rect(g,base,x+149,123,11,2);
       }
-      rect(g,'#758991',0,173,256,67);rect(g,'#cfcbab',0,181,256,1);
-      for(let x=-Math.floor(cam*.52)%45;x<256;x+=45)rect(g,'#dce0d2',x,187,19,2);
-      if(inside){for(let x=-Math.floor(cam*.35)%64;x<256;x+=64){rect(g,'#425865',x,30,3,144);shape(g,'#425865',[[x,32],[x+4,32],[x+64,80],[x+64,84]]);rect(g,'#f7e1a6',x+14,45,26,2);}}
+      rect(g,'#758991',0,173,width,67);rect(g,'#cfcbab',0,181,width,1);
+      for(let x=-Math.floor(cam*.52)%45;x<width;x+=45)rect(g,'#dce0d2',x,187,19,2);
+      if(inside){for(let x=-Math.floor(cam*.35)%64;x<width;x+=64){rect(g,'#425865',x,30,3,144);shape(g,'#425865',[[x,32],[x+4,32],[x+64,80],[x+64,84]]);rect(g,'#f7e1a6',x+14,45,26,2);}}
     }
     // Side profile: swept wings, rear-mounted turbofans and a high T-tail.
     function jet(g,x,y,s=1){
@@ -2469,13 +2475,17 @@
       if (m.vx < -maxSpd) m.vx = -maxSpd;
 
       // 4) Salto variable
-      if (keys.jumpPressed && m.onGround) {
+      if (mobileTouch && m.onGround) m.edgeFrames=5;
+      if (mobileTouch && keys.jumpPressed) m.jumpBuffer=6;
+      if ((keys.jumpPressed || m.jumpBuffer>0) && (m.onGround || m.edgeFrames>0)) {
+        m.edgeFrames=0;m.jumpBuffer=0;
         const bonus = Math.abs(m.vx) > 2.0 ? 0.52 : 0;
         m.vy = -(5.35 + bonus);
         m.onGround = false;
         audio.sfx(m.power > 0 ? 'bigJump' : 'jump');
       }
 
+      m.edgeFrames=Math.max(0,(m.edgeFrames||0)-1);m.jumpBuffer=Math.max(0,(m.jumpBuffer||0)-1);
       // 5) Bolas de fuego
       if (keys.runPressed && m.power === 2 && m.fireCooldown === 0 && game.fireballs.length < 2) {
         m.fireCooldown = 12;
@@ -2653,7 +2663,7 @@
 
       for (const e of A.enemies) {
         if (!e.alive) continue;
-        if (!e.active && e.x < game.cameraX + NES_W + 24) e.active = true;
+        if (!e.active && e.x < game.cameraX + (sceneWidth===NES_W?NES_W:Math.max(NES_W,sceneWidth*.66+NES_W*.42)) + 24) e.active = true;
         if (!e.active) continue;
 
         if (e.type !== 'piranha' && e.type !== 'bowser' && e.x < game.cameraX - 64) {
@@ -3181,19 +3191,36 @@
     /* =========================================================================
        12. RENDERIZADO PIXEL-PERFECT CON Z-ORDER ESTRICTO DE 9 CAPAS
        ========================================================================= */
+    const landscapeQuery=window.matchMedia?.('(pointer: coarse) and (orientation: landscape)');
+    let sceneWidth=256,sceneHeight=240,viewTop=0;
     function render() {
+      const playingScene=![STATE.TITLE,STATE.INTRO,STATE.GAMEOVER,STATE.VICTORY].includes(game.state);
+      const wide=playingScene && landscapeQuery?.matches;
+      sceneHeight=wide?132:240;
+      sceneWidth=wide?Math.max(192,Math.round(sceneHeight*canvas.clientWidth/Math.max(1,canvas.clientHeight))):256;
+      if(canvas.width!==sceneWidth*3||canvas.height!==sceneHeight*3){
+        canvas.width=sceneWidth*3;canvas.height=sceneHeight*3;
+        ctx.setTransform(3,0,0,3,0,0);ctx.imageSmoothingEnabled=false;
+      }
       if (game.state === STATE.TITLE) { renderTitle(); return; }
       if (game.state === STATE.INTRO) { renderIntro(); return; }
       if (game.state === STATE.GAMEOVER) { renderGameOver(); return; }
       if (game.state === STATE.VICTORY) { renderVictory(); return; }
 
       const A = curArea();
-      const camX = Math.floor(game.cameraX);
+      const m=game.mario;
+      const camX=wide?Math.floor(Math.max(-sceneWidth*.22,Math.min(m.x-sceneWidth*.34,Math.max(0,A.width*TILE-sceneWidth)))):Math.floor(game.cameraX);
+      if(wide){
+        // Follow high platforms while leaving room beneath the pilot to see landings.
+        const target=Math.max(0,Math.min(240-sceneHeight,m.y+m.h-sceneHeight*.68));
+        viewTop=viewTop===0?target:viewTop+(target-viewTop)*.14;
+      }else viewTop=0;
+      ctx.save();ctx.translate(0,-Math.round(viewTop));
       const ts = TILESETS[A.theme] || TILESETS.overworld;
 
       // CAPA 1: Cielo / Fondo
       ctx.fillStyle = A.sky;
-      ctx.fillRect(0, 0, NES_W, NES_H);
+      ctx.fillRect(0, 0, sceneWidth, NES_H);
 
       // CAPA 2: Escenografía y estructura del Castillo
       renderScenery(A, camX);
@@ -3204,7 +3231,7 @@
         if (it.emerging) {
           ctx.save();
           ctx.beginPath();
-          ctx.rect(0, 0, NES_W, Math.floor(it.blockTopY));
+          ctx.rect(0, 0, sceneWidth, Math.floor(it.blockTopY));
           ctx.clip();
           drawItemSprite(it, camX);
           ctx.restore();
@@ -3215,10 +3242,10 @@
       for (const e of A.enemies) {
         if (e.alive && e.type === 'piranha') {
           const sx = Math.floor(e.x - camX);
-          if (sx > -24 && sx < NES_W + 24) {
+          if (sx > -24 && sx < sceneWidth + 24) {
             ctx.save();
             ctx.beginPath();
-            ctx.rect(0, 0, NES_W, Math.floor(e.pipeTopY));
+            ctx.rect(0, 0, sceneWidth, Math.floor(e.pipeTopY));
             ctx.clip();
             drawSprite(pSet[Math.floor(game.frame / 10) % 2], sx, Math.floor(e.y));
             ctx.restore();
@@ -3230,11 +3257,11 @@
         ctx.save();
         ctx.beginPath();
         if (game.pipeAnim.clipY !== null) {
-          ctx.rect(0, 0, NES_W, Math.floor(game.pipeAnim.clipY));
+          ctx.rect(0, 0, sceneWidth, Math.floor(game.pipeAnim.clipY));
         } else if (game.pipeAnim.clipX !== null) {
           ctx.rect(0, 0, Math.max(0, Math.floor(game.pipeAnim.clipX - camX)), NES_H);
         } else {
-          ctx.rect(0, 0, NES_W, NES_H);
+          ctx.rect(0, 0, sceneWidth, NES_H);
         }
         ctx.clip();
         renderMario(camX);
@@ -3242,8 +3269,13 @@
       }
 
       // CAPA 4: Tiles sólidos, tuberías, bloques golpeados, lava, hacha
+      if(camX<0){
+        // Continue the apron behind the start line in the wide camera.
+        for(let row=0;row<ROWS;row++) if(A.grid[row][0]===T.GROUND)
+          for(let col=Math.floor(camX/TILE);col<0;col++) ctx.drawImage(ts.ground,col*TILE-camX,row*TILE);
+      }
       const cStart = Math.max(0, Math.floor(camX / TILE));
-      const cEnd = Math.min(A.width - 1, Math.ceil((camX + NES_W) / TILE));
+      const cEnd = Math.min(A.width - 1, Math.ceil((camX + sceneWidth) / TILE));
       const qIdx = [0, 0, 0, 1, 2, 1][Math.floor(game.frame / 8) % 6];
       const cIdx = Math.floor(game.frame / 8) % 4;
 
@@ -3338,10 +3370,10 @@
         const tx = Math.floor(A.toadX - camX);
         jet(ctx,tx-48,A.toadY-38,1); drawPassengers(tx,A.toadY);
         if (game.state === STATE.CASTLE_CLEAR && game.stateTimer > 12) {
-          drawNesTextCentered('BUEN VUELO!', NES_W / 2, 68, '#FFFFFF', 1, true);
+          drawNesTextCentered('BUEN VUELO!', sceneWidth / 2, wide?viewTop+32:68, '#FFFFFF', 1, true);
           if (game.stateTimer > 55) {
-            drawNesTextCentered('DOS PASAJEROS A BORDO', NES_W / 2, 86, '#FFFFFF', 1, true);
-            drawNesTextCentered('LISTOS PARA DESPEGAR', NES_W / 2, 98, '#FFFFFF', 1, true);
+            drawNesTextCentered('DOS PASAJEROS A BORDO', sceneWidth / 2, wide?viewTop+44:86, '#FFFFFF', 1, true);
+            drawNesTextCentered('LISTOS PARA DESPEGAR', sceneWidth / 2, wide?viewTop+55:98, '#FFFFFF', 1, true);
           }
         }
       }
@@ -3351,7 +3383,7 @@
         if (!e.alive || e.type === 'piranha') continue;
         const sx = Math.floor(e.x - camX);
         const sy = Math.floor(e.y);
-        if (sx < -36 || sx > NES_W + 36) continue;
+        if (sx < -36 || sx > sceneWidth + 36) continue;
 
         if (e.type === 'goomba') {
           const flipStep = Math.floor(game.frame / 10) % 2 === 1;
@@ -3418,12 +3450,17 @@
       }
 
       // CAPA 9: HUD NES 8x8
-      renderHUD();
+      ctx.restore();
+      if(wide){
+        const label=game.level.name+'   '+String(game.score).padStart(6,'0')+'   '+Math.max(0,game.time)+'s';
+        rect(ctx,'#142b3e',sceneWidth/2-49,0,98,12);
+        lettering(ctx,label,sceneWidth/2-44,9,7,'#fff4d9');
+      }else renderHUD();
 
       if (game.state === STATE.PAUSED) {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-        ctx.fillRect(0, 0, NES_W, NES_H);
-        drawNesTextCentered('PAUSA', NES_W / 2, 112, '#FFFFFF', 2, true);
+        ctx.fillRect(0, 0, sceneWidth, NES_H);
+        drawNesTextCentered('PAUSA', sceneWidth / 2, sceneHeight/2, '#FFFFFF', 2, true);
       }
     }
 
@@ -3485,14 +3522,14 @@
     }
 
     function renderScenery(A,camX){
-      airfield(ctx,A.theme,camX);
+      airfield(ctx,A.theme,camX,sceneWidth);
       const signX=28-Math.floor(camX*.65)%286;
       rect(ctx,'#59636b',signX+2,197,2,6);rect(ctx,'#59636b',signX+23,197,2,6);
       rect(ctx,ink,signX,190,28,10);rect(ctx,'#e9ba58',signX+1,191,26,8);
       lettering(ctx,'A '+game.level.name,signX+3,197,5,ink);
     }
     function renderWindsock(sx) {
-      if (sx < -50 || sx > NES_W) return;
+      if (sx < -50 || sx > sceneWidth) return;
       const pole = sx + 7, y = Math.floor(game.flagY);
       rect(ctx,'#633c32',pole,3*TILE-3,3,9*TILE+3);
       rect(ctx,'#f78442',pole,3*TILE,1,9*TILE);
@@ -3512,7 +3549,7 @@
       rect(ctx,'#ffb067',pole+6,y+1,1,11);
     }
 
-    function renderCastleBase(sx,y){if(sx>-120&&sx<285)jet(ctx,sx-6,y-49,1.32);}
+    function renderCastleBase(sx,y){if(sx>-155&&sx<sceneWidth+28)jet(ctx,sx-6,y-49,1.32);}
 
     function renderHUD() {
       rect(ctx,'#142b3c',0,0,256,31);rect(ctx,'#d8a94e',0,30,256,1);drawNesText('PILOTO', 24, 10, '#FFFFFF', 1);
@@ -3704,6 +3741,7 @@
     function togglePause() {
       if (game.state === STATE.PLAYING) {
         game.state = STATE.PAUSED;
+        document.body.classList.add('pad-paused');
         audio.stopAll();
         audio.sfx('pause');
         btnPause.classList.add('active');
@@ -3711,7 +3749,7 @@
         game.state = STATE.PLAYING;
         audio.sfx('pause');
         audio.playMusic(game.mario.starTimer > 0 ? 'star' : curArea().music, game.hurryTriggered);
-        btnPause.classList.remove('active');
+        btnPause.classList.remove('active');document.body.classList.remove('pad-paused');
       }
     }
 
@@ -3730,7 +3768,7 @@
       audio.stopAll();
       clearAllKeys();
       game.state = STATE.TITLE;
-      btnPause.classList.remove('active');
+      btnPause.classList.remove('active');document.body.classList.remove('pad-paused');
     });
 
     if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
@@ -3766,8 +3804,9 @@
       button.addEventListener('pointermove',ev=>{
         if(!fingers.has(ev.pointerId))return;
         const hit=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-key]');
-        if(hit && hit.parentElement===button.parentElement && fingers.get(ev.pointerId)!==hit){
-          fingers.set(ev.pointerId,hit);syncPad();
+        const next=hit?.parentElement===button.parentElement?hit:null;
+        if(fingers.get(ev.pointerId)!==next){
+          fingers.set(ev.pointerId,next);syncPad();
         }
       });
       for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,release);
