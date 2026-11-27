@@ -328,6 +328,32 @@
       .toolbar #btnPause:active{opacity:.025;color:transparent}
       body.pad-paused .toolbar #btnPause{opacity:.9;color:#edf2ee}
     }
+      /* El tercio izquierdo sirve como zona amplia para el stick; el aro queda abajo y liviano. */
+    @media (pointer:coarse) and (orientation:landscape){
+      .touch-pad.visible{top:0;bottom:0;height:100%;align-items:flex-end}
+      #stick{width:33.333vw;height:100%;flex:0 0 33.333vw}
+      #stick span{
+        top:78%;width:clamp(76px,11vw,112px);height:clamp(76px,11vw,112px);
+        background:rgba(21,52,71,.28);border:1px solid rgba(225,243,250,.38);opacity:.62
+      }
+      #stick i{width:30px;height:30px;background:rgba(225,243,250,.46)}
+      #stick.active span,#stick.active i{opacity:.025}
+      .touch-pad .ab-btn{
+        background:rgba(33,66,81,.32);color:rgba(255,247,220,.76);
+        border-color:rgba(99,128,140,.48);opacity:.36
+      }
+      .touch-pad .ab-btn[data-key=jump]{
+        background:rgba(255,204,114,.3);color:rgba(25,46,56,.78);
+        border-color:rgba(254,228,167,.48)
+      }
+      .touch-pad .ab-btn.pressed{
+        opacity:.025;background:transparent;border-color:transparent;
+        color:transparent;box-shadow:none
+      }
+      .toolbar #btnPause{opacity:.32;color:rgba(237,242,238,.64)}
+      .toolbar #btnPause:active{opacity:.025;color:transparent}
+      body.pad-paused .toolbar #btnPause{opacity:.9;color:#edf2ee}
+    }
   </style>
 </head>
 <body>
@@ -3833,7 +3859,7 @@
       stick.classList.remove('active');
       stickPointer=null; stickRunning=false;
       keys.left=keys.right=keys.down=false;
-      base.style.left=base.style.top='50%';knob.style.transform='';
+      base.style.left='50%';base.style.top='78%';knob.style.transform='';
     }
     function moveStick(e){
       if(e.pointerId!==stickPointer)return;
