@@ -2448,8 +2448,8 @@
 
       // 3) Aceleración, inercia, corrida y derrape NES
       const run = stickPointer!==null ? stickRunning : keys.run;
-      const maxSpd = run ? 2.95 : 1.75;
-      const accel = m.onGround ? (run ? 0.12 : 0.088) : 0.07;
+      const maxSpd = mobileTouch ? (run ? 2.0 : 1.15) : (run ? 2.95 : 1.75);
+      const accel = mobileTouch ? (m.onGround ? (run ? 0.085 : 0.065) : 0.05) : (m.onGround ? (run ? 0.12 : 0.088) : 0.07);
       const fric = m.onGround ? 0.085 : 0.015;
 
       m.skidding = false;
@@ -2479,7 +2479,7 @@
       if (mobileTouch && keys.jumpPressed) m.jumpBuffer=6;
       if ((keys.jumpPressed || m.jumpBuffer>0) && (m.onGround || m.edgeFrames>0)) {
         m.edgeFrames=0;m.jumpBuffer=0;
-        const bonus = Math.abs(m.vx) > 2.0 ? 0.52 : 0;
+        const bonus = Math.abs(m.vx) > (mobileTouch ? 1.35 : 2.0) ? (mobileTouch ? 0.32 : 0.52) : 0;
         m.vy = -(5.35 + bonus);
         m.onGround = false;
         audio.sfx(m.power > 0 ? 'bigJump' : 'jump');
@@ -3452,9 +3452,10 @@
       // CAPA 9: HUD NES 8x8
       ctx.restore();
       if(wide){
-        const label=game.level.name+'   '+String(game.score).padStart(6,'0')+'   '+Math.max(0,game.time)+'s';
-        rect(ctx,'#142b3e',sceneWidth/2-49,0,98,12);
-        lettering(ctx,label,sceneWidth/2-44,9,7,'#fff4d9');
+        const label=game.level.name+'  SCORE '+String(game.score).padStart(6,'0')+'  TIME '+Math.max(0,game.time);
+        ctx.fillStyle='#142b3c';ctx.fillRect(sceneWidth/2-58,0,116,16);
+        ctx.fillStyle='#d8a94e';ctx.fillRect(sceneWidth/2-58,15,116,1);
+        lettering(ctx,label,sceneWidth/2-53,10,6.2,'#fff4d9');
       }else renderHUD();
 
       if (game.state === STATE.PAUSED) {
