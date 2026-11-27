@@ -332,7 +332,7 @@
     <div id="touchPad" class="touch-pad">
       <div id="stick" role="group" aria-label="Palanca para caminar, correr y agacharse"><span><i></i></span></div>
       <div class="ab-pad">
-        <button class="ab-btn" data-key="run" aria-label="Lanzar llavero">Llavero</button>
+        <button class="ab-btn" data-key="run" aria-label="Mantener para correr rápido y lanzar llaveros">CORRER<small>+ LLAVERO</small></button>
         <button class="ab-btn" data-key="jump">Saltar</button>
       </div>
     </div>
@@ -2291,14 +2291,17 @@
       updateFirebars();
       updateFX();
 
-      // Cámara NES: avanza solo a la derecha (o fija en salas bonus)
+      // Cámara con zona muerta más amplia en móvil horizontal para conservar entorno.
       const A = curArea();
       if (A.lockCamX !== null) {
         game.cameraX = A.lockCamX;
       } else {
-        const targetCam = game.mario.x - NES_W * 0.42;
+        const wideView = !!landscapeQuery?.matches;
+        const viewWidth = wideView ? sceneWidth : NES_W;
+        const anchor = wideView ? 0.68 : 0.42;
+        const targetCam = game.mario.x - viewWidth * anchor;
         if (targetCam > game.cameraX) game.cameraX = targetCam;
-        const maxCam = Math.max(0, A.width * TILE - NES_W);
+        const maxCam = Math.max(0, A.width * TILE - viewWidth);
         game.cameraX = Math.max(0, Math.min(game.cameraX, maxCam));
       }
 
@@ -2456,9 +2459,10 @@
       }
 
       // 3) Aceleración, inercia, corrida y derrape NES
-      const run = stickPointer!==null ? stickRunning : keys.run;
-      const maxSpd = mobileTouch ? (run ? 1.0 : 0.58) : (run ? 2.95 : 1.75);
-      const accel = mobileTouch ? (m.onGround ? (run ? 0.045 : 0.03) : 0.025) : (m.onGround ? (run ? 0.12 : 0.088) : 0.07);
+      // El botón de acción conserva correr y lanzar; el stick también permite correr al inclinarlo.
+      const run = keys.run || stickRunning;
+      const maxSpd = mobileTouch ? (run ? 2.55 : 1.55) : (run ? 2.95 : 1.75);
+      const accel = mobileTouch ? (m.onGround ? (run ? 0.11 : 0.08) : 0.065) : (m.onGround ? (run ? 0.12 : 0.088) : 0.07);
       const fric = m.onGround ? 0.085 : 0.015;
 
       m.skidding = false;
@@ -3073,7 +3077,8 @@
     function updateFlagpole() {
       const A = curArea();
       const m = game.mario;
-      game.cameraX=Math.min(A.width*TILE-NES_W,Math.max(game.cameraX,Math.min(game.cameraX+1.1,A.castleX-58)));
+      const viewWidth=landscapeQuery?.matches?sceneWidth:NES_W;
+      game.cameraX=Math.min(A.width*TILE-viewWidth,Math.max(game.cameraX,Math.min(game.cameraX+1.1,A.castleX-58)));
       const botY = 12 * TILE - m.h;
 
       if (game.flagStage === 0) {
@@ -3181,7 +3186,9 @@
       if (m.x < targetX) {
         m.x += 1.15; m.facing = 1;
         m.animTimer += 0.18; m.walkFrame = Math.floor(m.animTimer) % 3;
-        game.cameraX = Math.min(A.width * TILE - NES_W, Math.max(game.cameraX, m.x - NES_W * 0.42));
+        const viewWidth=landscapeQuery?.matches?sceneWidth:NES_W;
+        const anchor=landscapeQuery?.matches?0.68:0.42;
+        game.cameraX = Math.min(A.width * TILE - viewWidth, Math.max(game.cameraX, m.x - viewWidth * anchor));
       } else {
         m.walkFrame = 0;
         game.stateTimer++;
@@ -3205,8 +3212,9 @@
     function render() {
       const playingScene=![STATE.TITLE,STATE.INTRO,STATE.GAMEOVER,STATE.VICTORY].includes(game.state);
       const wide=playingScene && landscapeQuery?.matches;
-      sceneHeight=wide?132:240;
-      sceneWidth=wide?Math.max(192,Math.round(sceneHeight*canvas.clientWidth/Math.max(1,canvas.clientHeight))):256;
+      // En horizontal mostramos la altura completa del nivel; antes el recorte de 132 px tapaba parte del mapa.
+      sceneHeight=240;
+      sceneWidth=wide?Math.max(256,Math.round(sceneHeight*canvas.clientWidth/Math.max(1,canvas.clientHeight))):256;
       if(canvas.width!==sceneWidth*3||canvas.height!==sceneHeight*3){
         canvas.width=sceneWidth*3;canvas.height=sceneHeight*3;
         ctx.setTransform(3,0,0,3,0,0);ctx.imageSmoothingEnabled=false;
@@ -3218,9 +3226,8 @@
 
       const A = curArea();
       const m=game.mario;
-      const camX=wide?Math.floor(Math.max(0,Math.min(m.x-sceneWidth*.68,Math.max(0,A.width*TILE-sceneWidth)))):Math.floor(game.cameraX);
-      // En móvil mantenemos el encuadre vertical fijo y dejamos avanzar al piloto
-      // hasta el 68% de la pantalla antes de desplazar el escenario.
+      const camX=Math.floor(game.cameraX);
+      // Cámara fija hasta que el piloto alcanza el 68% del ancho visible.
       viewTop=0;
       ctx.save();ctx.translate(0,-Math.round(viewTop));
       const ts = TILESETS[A.theme] || TILESETS.overworld;
