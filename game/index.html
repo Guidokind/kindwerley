@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex,nofollow">
   <title>Sky Pilot</title>
   <style>
@@ -254,6 +254,28 @@
     #ranking::backdrop{background:#091420bb}#ranking h3,#ranking form,#ranking ol{margin:12px 0}#ranking label{display:block}
     #ranking input,#ranking button{font:inherit;padding:8px;border-radius:4px}#ranking input{width:100%;margin:6px 0;color:#142d3e;background:white;user-select:text}
     #ranking button{cursor:pointer;background:#ffcb70;color:#142d3e;border:0}#ranking ol{padding-left:30px}#ranking li{padding:3px 0}#ranking li strong{float:right}#rankStatus{margin:8px 0}
+    
+    .rotate-tip{display:none}
+    .touch-pad{--pad:clamp(46px,7vw,70px);touch-action:none}
+    .dpad{grid-template-columns:repeat(2,var(--pad));grid-template-rows:repeat(2,48px);gap:4px}
+    .dpad [data-key=down]{grid-column:span 2;justify-self:center;width:var(--pad)}
+    .t-btn,.ab-btn{background:#214251;color:#fff7dc;border:2px solid #63808c;box-shadow:0 2px #102431}
+    .ab-pad{gap:6px}.ab-btn{width:var(--pad);height:var(--pad);font-size:12px}
+    .ab-btn[data-key=jump]{background:#ffcc72;color:#192e38;border-color:#fee4a7}
+    .touch-pad .pressed{background:#537b86;transform:translateY(2px)}.ab-btn[data-key=jump].pressed{background:#e7a243}
+    @media (pointer:coarse){
+      .cabinet{height:100dvh;max-height:100dvh;padding: max(5px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+      .key-hint{display:none}.toolbar{padding:3px;box-shadow:none}.btn-group{justify-content:center}
+      .nes-btn{min-height:32px}.rotate-tip{display:block;font-size:12px;text-align:center}.touch-pad{padding:0}
+    }
+    @media (pointer:coarse) and (orientation:landscape){
+      .cabinet{display:grid;max-width:none;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:2px;align-items:center}
+      .crt-frame{grid-area:1/2;max-width:none;width:min(calc((100dvh - max(5px,env(safe-area-inset-top)) - max(5px,env(safe-area-inset-bottom)) - 38px)*1.06667),54vw);justify-self:center}
+      .toolbar{grid-area:2/1/3/4;justify-self:center;width:auto}.rotate-tip{display:none}
+      .touch-pad.visible{display:contents}.dpad,.ab-pad{align-self:end;margin-bottom:min(7vh,28px);justify-self:center}
+      .dpad{grid-area:1/1;grid-template-columns:repeat(2,clamp(42px,7vw,70px))}
+      .ab-pad{grid-area:1/3;flex-direction:column-reverse}.ab-btn[data-key=jump]{width:clamp(66px,10vw,90px);height:clamp(54px,8vw,74px);border-radius:22px}
+    }
     </style>
 </head>
 <body>
@@ -287,18 +309,16 @@
     </div>
 
     <!-- Controles táctiles estilo mando NES -->
+    <p class="rotate-tip">Girá el celular para jugar en horizontal.</p>
     <div id="touchPad" class="touch-pad">
       <div class="dpad">
-        <div></div>
-        <button class="t-btn" data-key="up">▲</button>
-        <div></div>
-        <button class="t-btn" data-key="left">◀</button>
-        <button class="t-btn" data-key="down">▼</button>
-        <button class="t-btn" data-key="right">▶</button>
+        <button class="t-btn" data-key="left" aria-label="Correr a la izquierda">◀</button>
+        <button class="t-btn" data-key="right" aria-label="Correr a la derecha">▶</button>
+        <button class="t-btn" data-key="down" aria-label="Agacharse o entrar al tubo">▼</button>
       </div>
       <div class="ab-pad">
-        <button class="ab-btn" data-key="run">B<small>CORRER</small></button>
-        <button class="ab-btn" data-key="jump">A<small>SALTAR</small></button>
+        <button class="ab-btn" data-key="run" aria-label="Lanzar llavero">Llavero</button>
+        <button class="ab-btn" data-key="jump">Saltar</button>
       </div>
     </div>
   </div>
@@ -2421,7 +2441,7 @@
       }
 
       // 3) Aceleración, inercia, corrida y derrape NES
-      const run = keys.run;
+      const run = keys.run || heldDirection();
       const maxSpd = run ? 2.95 : 1.75;
       const accel = m.onGround ? (run ? 0.12 : 0.088) : 0.07;
       const fric = m.onGround ? 0.085 : 0.015;
@@ -3523,7 +3543,7 @@
       jet(ctx,14,110,2);
       rect(ctx,'#122b3d',0,193,256,47);rect(ctx,gold,12,200,232,21);
       lettering(ctx,'INICIAR VUELO',76,214,10,ink);
-      lettering(ctx,'ENTER O CLIC',13,233,6,'#ccdcdc');lettering(ctx,'RÉCORD  '+String(game.topScore).padStart(6,'0'),186,233,6,'#ccdcdc');
+      lettering(ctx, mobileTouch ? 'TOCÁ PARA JUGAR' : 'ENTER O CLIC',13,233,6,'#ccdcdc');lettering(ctx,'RÉCORD  '+String(game.topScore).padStart(6,'0'),186,233,6,'#ccdcdc');
     }
 
     function renderIntro() {
@@ -3612,6 +3632,7 @@
     });
 
     function clearAllKeys() {
+      fingers.clear(); for(const button of buttons) button.classList.remove('pressed');
       keys.left = keys.right = keys.up = keys.down = false;
       keys.jump = keys.jumpPressed = keys.run = keys.runPressed = false;
     }
@@ -3653,9 +3674,18 @@
       if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'KeyX') keys.run = false;
     });
 
+    const mobileTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    async function enterLandscape(){
+      if(!mobileTouch)return;
+      try{
+        const root=document.documentElement;
+        if(!document.fullscreenElement && root.requestFullscreen) await root.requestFullscreen();
+        await window.screen?.orientation?.lock?.('landscape');
+      }catch{/* Keep the responsive layout when the browser manages rotation. */}
+    }
     canvas.addEventListener('click', () => {
       audio.init();
-      if (game.state === STATE.TITLE) startNewGame();
+      if (game.state === STATE.TITLE) {enterLandscape();startNewGame();}
     });
 
     const btnPause = document.getElementById('btnPause');
@@ -3692,6 +3722,7 @@
       btnCRT.classList.toggle('active', !off);
     });
     btnTouch.addEventListener('click', () => {
+      clearAllKeys();
       const vis = touchPad.classList.toggle('visible');
       btnTouch.classList.toggle('active', vis);
     });
@@ -3707,37 +3738,40 @@
       btnTouch.classList.add('active');
     }
 
-    document.querySelectorAll('[data-key]').forEach(btn => {
-      const k = btn.dataset.key;
-      const onDown = ev => {
-        ev.preventDefault();
-        audio.init();
-        btn.classList.add('pressed');
-        if (game.state === STATE.TITLE && (k === 'jump' || k === 'up')) { startNewGame(); return; }
-        if (k === 'jump' || k === 'up') {
-          if (!keys.jump) keys.jumpPressed = true;
-          keys.jump = true;
-        } else if (k === 'run') {
-          if (!keys.run) keys.runPressed = true;
-          keys.run = true;
-        } else {
-          keys[k] = true;
+    const fingers=new Map();
+    const buttons=Array.from(document.querySelectorAll('[data-key]'));
+    function heldDirection(){
+      return buttons.some(b=>(b.dataset.key==='left'||b.dataset.key==='right') && b.classList.contains('pressed'));
+    }
+    function syncPad(){
+      const held=new Set(fingers.values());
+      for(const button of buttons){
+        const key=button.dataset.key, active=held.has(button);
+        if(active && !keys[key] && (key==='jump'||key==='run')) keys[key+'Pressed']=true;
+        keys[key]=active;
+        button.classList.toggle('pressed',active);
+      }
+    }
+    function release(ev){
+      if(fingers.delete(ev.pointerId))syncPad();
+    }
+    for(const button of buttons){
+      button.addEventListener('pointerdown',ev=>{
+        if(ev.button!==0 || dialog.open)return;
+        ev.preventDefault();audio.init();
+        button.setPointerCapture(ev.pointerId);
+        if(game.state===STATE.TITLE && button.dataset.key==='jump'){enterLandscape();startNewGame();}
+        fingers.set(ev.pointerId,button);syncPad();
+      });
+      button.addEventListener('pointermove',ev=>{
+        if(!fingers.has(ev.pointerId))return;
+        const hit=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-key]');
+        if(hit && hit.parentElement===button.parentElement && fingers.get(ev.pointerId)!==hit){
+          fingers.set(ev.pointerId,hit);syncPad();
         }
-      };
-      const onUp = ev => {
-        ev.preventDefault();
-        btn.classList.remove('pressed');
-        if (k === 'jump' || k === 'up') keys.jump = false;
-        else if (k === 'run') keys.run = false;
-        else keys[k] = false;
-      };
-      btn.addEventListener('touchstart', onDown, { passive: false });
-      btn.addEventListener('touchend', onUp, { passive: false });
-      btn.addEventListener('touchcancel', onUp, { passive: false });
-      btn.addEventListener('mousedown', onDown);
-      btn.addEventListener('mouseup', onUp);
-      btn.addEventListener('mouseleave', onUp);
-    });
+      });
+      for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,release);
+    }
 
     /* =========================================================================
        14. BUCLE PRINCIPAL 60Hz FIXED TIMESTEP (IDÉNTICO EN 60/120/144Hz)
