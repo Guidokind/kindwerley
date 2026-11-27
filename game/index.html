@@ -282,6 +282,10 @@
       .ab-pad{gap:5px}.ab-btn[data-key=jump]{width:clamp(65px,10vw,88px);height:clamp(55px,9vw,74px);border-radius:22px}
 
     }
+    .cabinet,.cabinet *{touch-action:none}
+    #stick{width:140px;height:120px;position:relative;pointer-events:auto;flex-shrink:0}
+    #stick span{pointer-events:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:#15344770;border:2px solid #e1f3fa85;display:grid;place-items:center}
+    #stick i{width:28px;height:28px;border-radius:50%;background:#e1f3faaa;box-shadow:0 1px 4px #142536}
     </style>
 </head>
 <body>
@@ -317,11 +321,7 @@
     <!-- Controles táctiles estilo mando NES -->
     <p class="rotate-tip">Girá el celular para jugar en horizontal.</p>
     <div id="touchPad" class="touch-pad">
-      <div class="dpad">
-        <button class="t-btn" data-key="left" aria-label="Correr a la izquierda">◀</button>
-        <button class="t-btn" data-key="right" aria-label="Correr a la derecha">▶</button>
-        <button class="t-btn" data-key="down" aria-label="Agacharse o entrar al tubo">▼</button>
-      </div>
+      <div id="stick" role="group" aria-label="Palanca para caminar, correr y agacharse"><span><i></i></span></div>
       <div class="ab-pad">
         <button class="ab-btn" data-key="run" aria-label="Lanzar llavero">Llavero</button>
         <button class="ab-btn" data-key="jump">Saltar</button>
@@ -2447,7 +2447,7 @@
       }
 
       // 3) Aceleración, inercia, corrida y derrape NES
-      const run = keys.run || heldDirection();
+      const run = stickPointer!==null ? stickRunning : keys.run;
       const maxSpd = run ? 2.95 : 1.75;
       const accel = m.onGround ? (run ? 0.12 : 0.088) : 0.07;
       const fric = m.onGround ? 0.085 : 0.015;
@@ -3669,7 +3669,7 @@
     });
 
     function clearAllKeys() {
-      fingers.clear(); for(const button of buttons) button.classList.remove('pressed');
+      centerStick(); fingers.clear(); for(const button of buttons) button.classList.remove('pressed');
       keys.left = keys.right = keys.up = keys.down = false;
       keys.jump = keys.jumpPressed = keys.run = keys.runPressed = false;
     }
@@ -3778,9 +3778,49 @@
 
     const fingers=new Map();
     const buttons=Array.from(document.querySelectorAll('[data-key]'));
-    function heldDirection(){
-      return buttons.some(b=>(b.dataset.key==='left'||b.dataset.key==='right') && b.classList.contains('pressed'));
+    const stick=document.getElementById('stick');
+    const base=stick.firstElementChild, knob=base.firstElementChild;
+    let stickPointer=null, originX=0, originY=0, stickRunning=false;
+    function centerStick(){
+      stickPointer=null; stickRunning=false;
+      keys.left=keys.right=keys.down=false;
+      base.style.left=base.style.top='50%';knob.style.transform='';
     }
+    function moveStick(e){
+      if(e.pointerId!==stickPointer)return;
+      const dx=e.clientX-originX, dy=e.clientY-originY;
+      const distance=Math.hypot(dx,dy), scale=Math.min(1,26/(distance||1));
+      knob.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)';
+      keys.down=dy>13 && dy>Math.abs(dx)*1.35;
+      keys.left=!keys.down && dx < -6;
+      keys.right=!keys.down && dx > 6;
+      stickRunning=Math.abs(dx)>=21 && !keys.down;
+    }
+    stick.addEventListener('pointerdown',e=>{
+      if(stickPointer!==null||e.button!==0||dialog.open)return;
+      e.preventDefault();stick.setPointerCapture(e.pointerId);
+      const bounds=stick.getBoundingClientRect();
+      let x=e.clientX-bounds.left,y=e.clientY-bounds.top;
+      if(Math.hypot(x-bounds.width/2,y-bounds.height/2)<26){
+        x=bounds.width/2;y=bounds.height/2;
+      }
+      originX=bounds.left+x;originY=bounds.top+y;stickPointer=e.pointerId;
+      base.style.left=x+'px';base.style.top=y+'px';moveStick(e);
+    });
+    stick.addEventListener('pointermove',moveStick);
+    for(const type of ['pointerup','pointercancel','lostpointercapture']){
+      stick.addEventListener(type,e=>{if(e.pointerId===stickPointer)centerStick();});
+    }
+    // Safari can recognize a pinch whose fingers started on different controls.
+    const surface=document.querySelector('.cabinet');
+    function preventGameZoom(e){
+      if(dialog.open)return;
+      if(e.type.startsWith('gesture') || e.touches.length>1)e.preventDefault();
+    }
+    for(const type of ['touchstart','touchmove','gesturestart','gesturechange']){
+      surface.addEventListener(type,preventGameZoom,{passive:false,capture:true});
+    }
+
     function syncPad(){
       const held=new Set(fingers.values());
       for(const button of buttons){
