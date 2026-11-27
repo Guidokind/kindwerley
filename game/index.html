@@ -295,7 +295,40 @@
     #stick{width:140px;height:120px;position:relative;pointer-events:auto;flex-shrink:0}
     #stick span{pointer-events:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:#15344770;border:2px solid #e1f3fa85;display:grid;place-items:center}
     #stick i{width:28px;height:28px;border-radius:50%;background:#e1f3faaa;box-shadow:0 1px 4px #142536}
-    </style>
+        /* Mandos móviles mínimos: visibles apenas en reposo y casi invisibles al usarlos. */
+    @media (pointer:coarse) and (orientation:landscape){
+      .touch-pad .ab-btn{
+        width:clamp(48px,5vw,60px);height:clamp(48px,5vw,60px);
+        border-width:1px;border-radius:50%;box-shadow:none;
+        background:rgba(33,66,81,.16);color:rgba(255,247,220,.24);
+        opacity:.16;transition:opacity .12s ease,background-color .12s ease,border-color .12s ease;
+      }
+      .touch-pad .ab-btn[data-key=run]{font-size:9px}
+      .touch-pad .ab-btn[data-key=run] small{font-size:6px}
+      .touch-pad .ab-btn[data-key=jump]{
+        width:clamp(48px,5vw,60px);height:clamp(48px,5vw,60px);
+        border-radius:50%;font-size:10px;background:rgba(255,204,114,.14);
+        color:rgba(25,46,56,.26);border-color:rgba(254,228,167,.18)
+      }
+      .touch-pad .ab-btn.pressed{
+        opacity:.025;background:transparent;border-color:transparent;
+        color:transparent;box-shadow:none;transform:none
+      }
+      #stick span{
+        width:50px;height:50px;background:rgba(21,52,71,.12);
+        border:1px solid rgba(225,243,250,.18);opacity:.28;
+        transition:opacity .12s ease
+      }
+      #stick i{width:22px;height:22px;background:rgba(225,243,250,.2);box-shadow:none}
+      #stick.active span,#stick.active i{opacity:.025}
+      .toolbar #btnPause{
+        opacity:.2;background:rgba(29,50,65,.12);
+        border-color:rgba(94,118,130,.18);color:rgba(237,242,238,.28);box-shadow:none
+      }
+      .toolbar #btnPause:active{opacity:.025;color:transparent}
+      body.pad-paused .toolbar #btnPause{opacity:.9;color:#edf2ee}
+    }
+  </style>
 </head>
 <body>
   <div class="cabinet">
@@ -3797,6 +3830,7 @@
     const base=stick.firstElementChild, knob=base.firstElementChild;
     let stickPointer=null, originX=0, originY=0, stickRunning=false;
     function centerStick(){
+      stick.classList.remove('active');
       stickPointer=null; stickRunning=false;
       keys.left=keys.right=keys.down=false;
       base.style.left=base.style.top='50%';knob.style.transform='';
@@ -3813,7 +3847,7 @@
     }
     stick.addEventListener('pointerdown',e=>{
       if(stickPointer!==null||e.button!==0||dialog.open)return;
-      e.preventDefault();stick.setPointerCapture(e.pointerId);
+      e.preventDefault();stick.setPointerCapture(e.pointerId);stick.classList.add('active');
       const bounds=stick.getBoundingClientRect();
       let x=e.clientX-bounds.left,y=e.clientY-bounds.top;
       if(Math.hypot(x-bounds.width/2,y-bounds.height/2)<26){
