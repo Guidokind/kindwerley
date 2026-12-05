@@ -16,7 +16,7 @@ El sitio se publica desde la rama `main` con GitHub Pages. Al integrar cambios e
 
 El selector superior muestra la abreviatura del idioma actual (EN, ES, PT, FR o IT), sin banderas. Al tocarla, se despliegan los otros cuatro idiomas con sus nombres. Funciona sin JavaScript y con teclado; también se cierra al tocar fuera o pulsar Escape cuando JavaScript está disponible. La dirección principal sigue en inglés; no hay redirecciones automáticas. Cada versión incluye su propio título, descripción, idioma, URL canónica, datos estructurados y enlaces hreflang. El sitemap contiene las cinco versiones.
 
-Se conserva el diseño, los enlaces sociales, Clarity y el cielo animado según la hora local. Los recursos visuales y el CSS/JS se comparten entre todos los idiomas. La imagen para compartir enlaces es común y muestra el cielo original sin texto. El título y la descripción del enlace se muestran en el idioma de la página. Se utiliza preview.jpg (copia en JPG de preview.webp) para compartir enlaces, porque algunas redes no muestran bien las vistas previas en WebP.
+Se conserva el diseño, los enlaces sociales y el cielo animado según la hora local. Los recursos visuales y el CSS/JS se comparten entre todos los idiomas. La imagen para compartir enlaces es común y muestra el cielo original sin texto. El título y la descripción del enlace se muestran en el idioma de la página. Se utiliza preview.jpg (copia en JPG de preview.webp) para compartir enlaces, porque algunas redes no muestran bien las vistas previas en WebP.
 
 ## Editar
 
