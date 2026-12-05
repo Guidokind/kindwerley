@@ -18,11 +18,15 @@ for(const z of ['America/New_York','Europe/London','Australia/Sydney','Unknown/Z
    assert(Number.isFinite(s.mix)&&s.mix>=0&&s.mix<=1);
   }
 assert.equal(label(scene('Asia/Tokyo','2026-11-03T03:00:00Z','?scene=night')),'night');
+const versions=new Set();
 const inline=source.replace(/\/\*[\s\S]*?\*\//g,'').trim();
 for(const path of ['index.html','es/index.html','pt/index.html','fr/index.html','it/index.html','privacy.html']){
  const html=fs.readFileSync(__dirname+'/../'+path,'utf8');
  assert.equal(html.match(/<script id="sky-clock">([\s\S]*?)<\/script>/)[1],inline);
- assert(html.includes('sky.js?v=20261103-4'));
+ const version=html.match(/sky\.js\?v=([\w-]+)/)?.[1];
+ assert(version,'missing sky.js version in '+path);
+ versions.add(version);
  assert(!html.includes('var segments ='));
 }
+assert.equal(versions.size,1,'sky.js version differs between pages: '+[...versions].join(', '));
 console.log('PASS: day/night, hemispheres, polar seasons, DST dates, leap day, fallback, previews and all six inline clocks');

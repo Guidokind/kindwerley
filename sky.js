@@ -16,7 +16,7 @@
   const params = new URLSearchParams(window.location.search);
   const forcedScene = params.get('scene');
   const forcedTime = parseForcedTime(params.get('time'));
-  const weatherPreview = parseWeather(params.get('weather'));
+  let weatherPreview = parseWeather(params.get('weather'));
   const previewTime = parseWeatherTime(forcedScene);
   let currentFiles = ['', ''];
   let weatherData = null;
@@ -135,7 +135,10 @@
     if (token !== renderToken) return;
 
     if (weatherCondition && loaded.some(success => !success)) {
-      if (weatherData) weatherData = null;
+      // Fall back to the time-based sky. Clearing both sources prevents an
+      // endless retry loop when a ?weather= preview image is missing.
+      weatherData = null;
+      weatherPreview = null;
       setWeatherState(false);
       return render();
     }
