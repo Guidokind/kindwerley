@@ -20,7 +20,7 @@ for(const z of ['America/New_York','Europe/London','Australia/Sydney','Unknown/Z
 assert.equal(label(scene('Asia/Tokyo','2026-11-03T03:00:00Z','?scene=night')),'night');
 const versions=new Set();
 const inline=source.replace(/\/\*[\s\S]*?\*\//g,'').trim();
-for(const path of ['index.html','es/index.html','pt/index.html','fr/index.html','it/index.html','privacy.html']){
+for(const path of ['index.html','es/index.html','pt/index.html','fr/index.html','it/index.html','privacy.html','es/privacy.html','pt/privacy.html','fr/privacy.html','it/privacy.html']){
  const html=fs.readFileSync(__dirname+'/../'+path,'utf8');
  assert.equal(html.match(/<script id="sky-clock">([\s\S]*?)<\/script>/)[1],inline);
  const version=html.match(/sky\.js\?v=([\w-]+)/)?.[1];
@@ -29,4 +29,4 @@ for(const path of ['index.html','es/index.html','pt/index.html','fr/index.html',
  assert(!html.includes('var segments ='));
 }
 assert.equal(versions.size,1,'sky.js version differs between pages: '+[...versions].join(', '));
-console.log('PASS: day/night, hemispheres, polar seasons, DST dates, leap day, fallback, previews and all six inline clocks');
+console.log('PASS: day/night, hemispheres, polar seasons, DST dates, leap day, fallback, previews and all ten inline clocks');

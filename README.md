@@ -36,7 +36,7 @@ La página de privacidad explica el uso de ubicación aproximada y atribuye los 
 
 ## Actualizaciones y privacidad
 
-Al cambiar `sky.js`, actualizar su parámetro `v` en las cinco páginas y en `privacy.html` para renovar la caché. `node tools/test-sky-clock.cjs` comprueba que las seis páginas usen la misma versión. Los estilos de la pantalla de carga ("loading sky") están en `style.css`; incluyen un mecanismo de seguridad que la oculta a los 6 segundos aunque `sky.js` no cargue. `tools/sync-inline-css.py` mantiene el CSS compartido en esas seis páginas. El aviso bilingüe de privacidad está en `privacy.html`.
+Al cambiar `sky.js`, actualizar su parámetro `v` en las cinco páginas y en las cinco páginas de privacidad (`privacy.html` y `es/`, `pt/`, `fr/`, `it/privacy.html`) para renovar la caché. `node tools/test-sky-clock.cjs` comprueba que las diez páginas usen la misma versión. Los estilos de la pantalla de carga ("loading sky") están en `style.css`; incluyen un mecanismo de seguridad que la oculta a los 6 segundos aunque `sky.js` no cargue. `tools/sync-inline-css.py` mantiene el CSS compartido en esas seis páginas. El aviso bilingüe de privacidad está en `privacy.html`.
 
 ## Ranking del juego
 
@@ -47,3 +47,7 @@ El Worker del ranking de Sky Pilot está en `sky-pilot-backend/`. Sus pasos de p
 `sky-fx.js` dibuja la lluvia, la nieve, el aguanieve y los relámpagos en una capa entre la foto y el contenido (`.sky__fx`, z-index 4), así nunca tapa textos ni botones. La precipitación aparece solo en la franja de cada foto donde se ve caer desde la base de las nubes (tabla `ZONES`), y los relámpagos iluminan el núcleo de la tormenta (tabla `CORES`). Si se reemplaza una foto, hay que revisar su zona. Se detiene con la pestaña oculta y no se anima con "reducir movimiento" activado.
 
 Los 9 climas salen del campo `scene` que agrega `counter/worker.mjs`. Mientras el Worker publicado no tenga esa versión, el sitio usa `condition` y muestra solo despejado, nublado, lluvia y tormenta.
+
+## Privacidad
+
+Hay una página de privacidad por idioma: `privacy.html` (inglés) y `es/`, `pt/`, `fr/` e `it/privacy.html`. Cada portada enlaza la de su idioma. Si cambia el texto, actualizar las cinco.
