@@ -50,4 +50,4 @@ Los 9 climas salen del campo `scene` que agrega `counter/worker.mjs`. Mientras e
 
 ## Privacidad
 
-Hay una página de privacidad por idioma: `privacy.html` (inglés) y `es/`, `pt/`, `fr/` e `it/privacy.html`. Cada portada enlaza la de su idioma. Si cambia el texto, actualizar las cinco.
+Hay una página de privacidad por idioma: `privacy.html` (inglés) y `es/`, `pt/`, `fr/` e `it/privacy.html`. Cada portada enlaza la de su idioma con dirección sin `.html` (`/privacy`, `/es/privacy`, etc.); GitHub Pages sirve el archivo igual. Si cambia el texto, actualizar las cinco.
