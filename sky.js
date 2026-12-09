@@ -13,6 +13,10 @@
     night: 'night-premium-v3'
   };
 
+  // Nine scenes. The weather Worker sends them as `scene`; older Worker versions
+  // only send `condition` (clear, cloudy, rain or storm), which are valid scenes too.
+  const weatherScenes = ['clear', 'partly', 'cloudy', 'fog', 'lightrain', 'rain', 'storm', 'snow', 'sleet'];
+
   const params = new URLSearchParams(window.location.search);
   const forcedScene = params.get('scene');
   const forcedTime = parseForcedTime(params.get('time'));
@@ -36,7 +40,7 @@
   }
 
   function parseWeather(value) {
-    return ['clear', 'cloudy', 'rain', 'storm'].includes(value) ? value : null;
+    return weatherScenes.includes(value) ? value : null;
   }
 
   function parseWeatherTime(value) {
@@ -54,7 +58,7 @@
   }
 
   function weatherFile(condition, time) {
-    return `${base}weather-v1/${condition}-${time}.webp`;
+    return `${base}weather-v2/${mobileQuery.matches ? 'mob' : 'desk'}/${condition}-${time}.webp`;
   }
 
   function preload(url) {
@@ -105,7 +109,7 @@
   }
 
   function timeAsset(sceneName) {
-    if (sceneName === 'golden' || sceneName === 'dusk') return 'sunset';
+    if (sceneName === 'golden' || sceneName === 'dusk' || sceneName === 'sunset') return 'sunset';
     if (['night', 'dawn', 'day'].includes(sceneName)) return sceneName;
     return 'day';
   }
@@ -164,6 +168,17 @@
     document.documentElement.dataset.sky = weatherCondition
       ? `${weatherCondition}-${dominantLabel(scene)}`
       : dominantLabel(scene);
+    // Read by sky-fx.js, which draws rain, snow and lightning for the visible photo.
+    if (weatherCondition) {
+      const dominant = scene.mix < 0.5 ? 0 : 1;
+      document.documentElement.dataset.weather = weatherCondition;
+      document.documentElement.dataset.skyTime = dominantLabel(scene);
+      document.documentElement.dataset.skyImage = urls[dominant];
+    } else {
+      delete document.documentElement.dataset.weather;
+      delete document.documentElement.dataset.skyTime;
+      delete document.documentElement.dataset.skyImage;
+    }
     document.documentElement.style.setProperty('--star-visibility', String(starVisibility(localScene).toFixed(3)));
     document.documentElement.style.setProperty('--back-cloud-visibility', String(backCloudVisibility(localScene).toFixed(3)));
     document.documentElement.style.setProperty('--front-cloud-visibility', String(frontCloudVisibility(localScene).toFixed(3)));
@@ -184,10 +199,11 @@
       const result = response.ok ? await response.json() : null;
       const latitude = Number(result?.location?.latitude);
       const longitude = Number(result?.location?.longitude);
-      weatherData = result && parseWeather(result.condition) && typeof result.validAt === 'string' &&
+      const condition = result && (parseWeather(result.scene) || parseWeather(result.condition));
+      weatherData = condition && typeof result.validAt === 'string' &&
         Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 &&
         Number.isFinite(longitude) && longitude >= -180 && longitude <= 180
-        ? { condition: result.condition, validAt: result.validAt, location: { latitude, longitude } }
+        ? { condition, validAt: result.validAt, location: { latitude, longitude } }
         : null;
     } catch (_) {
       weatherData = null;

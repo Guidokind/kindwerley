@@ -35,6 +35,32 @@ function classifyWeather(slot) {
   return Number.isFinite(cloud) && cloud >= 60 ? 'cloudy' : 'clear';
 }
 
+// Nine background scenes for sky.js, from the MET Norway symbol code
+// (https://api.met.no/weatherapi/weathericon/2.0/documentation).
+function sceneWeather(slot) {
+  const symbol = String(
+    slot?.data?.next_1_hours?.summary?.symbol_code ||
+    slot?.data?.next_6_hours?.summary?.symbol_code ||
+    slot?.data?.next_12_hours?.summary?.symbol_code || ''
+  ).toLowerCase().replace(/_(day|night|polartwilight)$/, '');
+  const cloud = Number(slot?.data?.instant?.details?.cloud_area_fraction);
+  const fog = Number(slot?.data?.instant?.details?.fog_area_fraction);
+  const precipitation = Number(slot?.data?.next_1_hours?.details?.precipitation_amount);
+
+  if (symbol.includes('thunder')) return 'storm';
+  if (symbol.includes('sleet')) return 'sleet';
+  if (symbol.includes('snow')) return 'snow';
+  if (symbol.startsWith('heavyrain') || symbol === 'rain' || symbol === 'rainshowers') return 'rain';
+  if (symbol.includes('rain')) return 'lightrain';
+  if (symbol === 'fog' || (Number.isFinite(fog) && fog >= 50)) return 'fog';
+  if (symbol === 'cloudy') return 'cloudy';
+  if (symbol === 'partlycloudy') return 'partly';
+  if (symbol === 'clearsky' || symbol === 'fair') return 'clear';
+  if (Number.isFinite(precipitation) && precipitation > 0.2) return precipitation >= 2 ? 'rain' : 'lightrain';
+  if (!Number.isFinite(cloud)) return 'clear';
+  return cloud >= 80 ? 'cloudy' : cloud >= 30 ? 'partly' : 'clear';
+}
+
 function cacheLifetime(response) {
   const cacheControl = response.headers.get('cache-control') || '';
   if (/\b(no-store|no-cache)\b/i.test(cacheControl)) return 0;
@@ -104,6 +130,7 @@ async function getWeather(request) {
 
     const result = {
       condition: classifyWeather(slot),
+      scene: sceneWeather(slot),
       validAt: slot.time,
       location: { latitude, longitude }
     };

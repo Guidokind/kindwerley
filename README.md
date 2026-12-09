@@ -28,9 +28,9 @@ El contador consulta `/api/visits` y se muestra solo cuando el servicio devuelve
 
 ## Fondos según el clima
 
-Cuando el Worker devuelve condiciones meteorológicas, `sky.js` combina una de las 16 escenas de `assets/sky/weather-v1/` con la franja solar local del dispositivo: noche, amanecer, día o atardecer. La selección consulta MET Norway mediante el Worker existente; no usa una clave de API ni pide permiso de GPS. Cloudflare aporta una ubicación aproximada derivada de la conexión, que el Worker redondea a 0,1° antes de consultar el clima. Si no hay coordenadas, datos o una escena cargable, queda activo el fondo anterior.
+Cuando el Worker devuelve condiciones meteorológicas, `sky.js` combina una de las 36 escenas de `assets/sky/weather-v2/` (9 climas × 4 momentos; `desk/` para computadora y `mob/` para celular) con la franja solar local del dispositivo: noche, amanecer, día o atardecer. La selección consulta MET Norway mediante el Worker existente; no usa una clave de API ni pide permiso de GPS. Cloudflare aporta una ubicación aproximada derivada de la conexión, que el Worker redondea a 0,1° antes de consultar el clima. Si no hay coordenadas, datos o una escena cargable, queda activo el fondo anterior.
 
-Para habilitar el clima real, publicar `counter/worker.mjs` en el Worker existente, conservar el binding D1 `DB` y añadir la ruta `kindwerley.com/api/weather` sin quitar `kindwerley.com/api/visits`. Los pasos completos están en `counter/ACTIVAR-CONTADOR.md`. En una URL de prueba se puede forzar una escena con `?weather=storm&scene=night` (también `clear`, `cloudy` o `rain`, y `dawn`, `day` o `sunset`).
+Para habilitar el clima real, publicar `counter/worker.mjs` en el Worker existente, conservar el binding D1 `DB` y añadir la ruta `kindwerley.com/api/weather` sin quitar `kindwerley.com/api/visits`. Los pasos completos están en `counter/ACTIVAR-CONTADOR.md`. En una URL de prueba se puede forzar una escena con `?weather=storm&scene=night` (climas: `clear`, `partly`, `cloudy`, `fog`, `lightrain`, `rain`, `storm`, `snow`, `sleet`; momentos: `night`, `dawn`, `day` o `sunset`).
 
 La página de privacidad explica el uso de ubicación aproximada y atribuye los datos meteorológicos a MET Norway bajo la licencia CC BY 4.0. Las escenas ilustran condiciones meteorológicas; no son un pronóstico ni información de seguridad.
 
@@ -41,3 +41,9 @@ Al cambiar `sky.js`, actualizar su parámetro `v` en las cinco páginas y en `pr
 ## Ranking del juego
 
 El Worker del ranking de Sky Pilot está en `sky-pilot-backend/`. Sus pasos de publicación y cómo borrar entradas están en `sky-pilot-backend/README.md`.
+
+## Efectos del clima
+
+`sky-fx.js` dibuja la lluvia, la nieve, el aguanieve y los relámpagos en una capa entre la foto y el contenido (`.sky__fx`, z-index 4), así nunca tapa textos ni botones. La precipitación aparece solo en la franja de cada foto donde se ve caer desde la base de las nubes (tabla `ZONES`), y los relámpagos iluminan el núcleo de la tormenta (tabla `CORES`). Si se reemplaza una foto, hay que revisar su zona. Se detiene con la pestaña oculta y no se anima con "reducir movimiento" activado.
+
+Los 9 climas salen del campo `scene` que agrega `counter/worker.mjs`. Mientras el Worker publicado no tenga esa versión, el sitio usa `condition` y muestra solo despejado, nublado, lluvia y tormenta.

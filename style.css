@@ -427,6 +427,9 @@ html[data-weather-mode="true"] .sky__layer {
 html[data-weather-mode="true"] .sky__stars,
 html[data-weather-mode="true"] .sky__clouds { display: none; }
 
+/* Weather effects (sky-fx.js): between the photo and the page content. */
+.sky__fx { position: fixed; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+
 /* "Loading sky": covers the 1-3 s while the sky/weather image is chosen.
    The failsafe animation hides it after 6 s even if sky.js never runs. */
 .sky-loading { position:fixed; inset:0; z-index:9; display:grid; place-items:center; background:#061426; opacity:1; visibility:visible; pointer-events:none; transition:opacity .42s ease, visibility 0s linear 0s; animation:sky-loading-failsafe .42s ease 6s forwards; }
